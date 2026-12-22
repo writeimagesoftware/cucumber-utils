@@ -1,5 +1,10 @@
 # Compiled class file
 *.class
+bin/
+target/
+build/
+.metadata/
+.settings/
 
 # Log file
 *.log
