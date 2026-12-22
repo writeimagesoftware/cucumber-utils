@@ -1,0 +1,7 @@
+{
+	"USB Cable":	{ "name": "USB Cable", "price": 5.00 },
+	"Wall Charger":	{ "name": "Wall Charger", "price": 15.00 },
+	"Monitor Stand": { "name": "Monitor Stand" , "price": 50.00 },
+	"Gaming Mouse":	{ "name": "Gaming Mouse", "price": 50.00 },
+	"Mechanical Keyboard":	{ "name": "Mechanical Keyboard", "price": 69.99 }
+}
