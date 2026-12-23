@@ -16,4 +16,4 @@ jobs:
           cache: maven
 
       - name: Build
-        run: ./mvnw -B verify
+        run: ./mvnw -B verify -Dcucumber.filter.tags="not @localOnly"
