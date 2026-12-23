@@ -19,12 +19,17 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Build and analyze
+      - name: Check Formatting
+        run: ./mvnw -B spotless:check
+        
+      - name: Build
+        run: ./mvnw -B verify -Dcucumber.filter.tags="not @localOnly"
+
+      - name: SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
-          ./mvnw -B verify
-          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
-          -Dcucumber.filter.tags="not @localOnly"
+          ./mvnw -B
+          org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
           -Dsonar.organization=writeimagesoftware
           -Dsonar.projectKey=writeimagesoftware_cucumber-utils
