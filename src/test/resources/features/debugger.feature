@@ -1,17 +1,15 @@
-# language: en
 # ---------------------------------------------------------------------------
 # A Gherkin file exercising every keyword and construct of the language:
-#
-#   Language header : # language: en
-#   Comments        : lines starting with #
-#   Tags            : @tag (on Feature, Rule, Scenario, Scenario Outline, Examples)
-#   Structure       : Feature, Rule, Background, Scenario / Example,
-#                     Scenario Outline / Scenario Template, Examples / Scenarios
-#   Steps           : Given, When, Then, And, But, * (asterisk)
-#   Arguments       : Data Tables (|), Doc Strings (""" and ```), parameters <x>
-#   Descriptions    : free-form text under Feature, Rule, Background, Scenario...
+# 
+# Language header : # language: en
+# Comments        : lines starting with #
+# Tags            : @tag (on Feature, Rule, Scenario, Scenario Outline, Examples)
+# Structure       : Feature, Rule, Background, Scenario / Example,
+# Scenario Outline / Scenario Template, Examples / Scenarios
+# Steps           : Given, When, Then, And, But, * (asterisk)
+# Arguments       : Data Tables (|), Doc Strings (""" and ```), parameters <x>
+# Descriptions    : free-form text under Feature, Rule, Background, Scenario...
 # ---------------------------------------------------------------------------
-
 @shop @smoke @owner-qa-team
 Feature: Online shop checkout
   Free-form description text goes here, directly under the Feature line.
@@ -61,7 +59,7 @@ Feature: Online shop checkout
     * the catalog contains a product "Wall Charger" priced at 15.00
     * the catalog contains a product "Monitor Stand" priced at 50.00
     * the catalog contains a product "Gaming Mouse" priced at 50.00
-    * the catalog contains a product "Mechanical Keyboard" priced at 69.99   
+    * the catalog contains a product "Mechanical Keyboard" priced at 69.99
     When the customer adds all catalog products to the cart
     * the cart contains 5 items
     * the cart total is 189.99
@@ -119,19 +117,19 @@ Feature: Online shop checkout
     Given a confirmation email template:
       ```markdown
       Hello {{name}},
-
+      
       Thank you for your order #{{order_id}}!
       ```
     When the order "1001" is confirmed for "Alice"
     Then the email body contains "Thank you for your order #1001!"
 
-	Scenario: Performance Test
-	  When authorized is called 20 times with 5 threads
-	  Then it returns in less than 100 milliseconds 95 pecent of the time
+  Scenario: Performance Test
+    When authorized is called 20 times with 5 threads
+    Then it returns in less than 100 milliseconds 95 pecent of the time
 
-	Scenario: One Step Performance Test
-	  When authorized is called 20 times with 5 threads it returns in less than 100 milliseconds 95 pecent of the time
-	    
+  Scenario: One Step Performance Test
+    When authorized is called 20 times with 5 threads it returns in less than 100 milliseconds 95 pecent of the time
+
   # -------------------------------------------------------------------------
   # Scenario Outline + Examples (data-driven scenario with <placeholders>)
   # -------------------------------------------------------------------------
@@ -148,16 +146,16 @@ Feature: Online shop checkout
     # Examples can be tagged and named; the tags apply only to those rows.
     @standard
     Examples: Standard shipping
-      | total  | method   | shipping | grand_total |
-      | 20.00  | standard | 4.99     | 24.99       |
-      | 49.99  | standard | 4.99     | 54.98       |
-      | 75.00  | standard | 0.00     | 75.00       |
+      | total | method   | shipping | grand_total |
+      | 20.00 | standard | 4.99     | 24.99       |
+      | 49.99 | standard | 4.99     | 54.98       |
+      | 75.00 | standard | 0.00     | 75.00       |
 
     @express
     Examples: Express shipping
-      | total  | method   | shipping | grand_total |
-      | 20.00  | express  | 12.99    | 32.99       |
-      | 75.00  | express  | 12.99    | 87.99       |
+      | total | method  | shipping | grand_total |
+      | 20.00 | express | 12.99    | 32.99       |
+      | 75.00 | express | 12.99    | 87.99       |
 
   # -------------------------------------------------------------------------
   # "Scenario Template" is a synonym for "Scenario Outline";
@@ -181,8 +179,8 @@ Feature: Online shop checkout
   @outline @advanced
   Scenario Outline: Gift message is printed on the packing slip
     Given the cart contains the following items:
-      | name         | quantity |
-      | <item>       | 1        |
+      | name   | quantity |
+      | <item> | 1        |
     When the customer adds a gift message:
       """
       Dear <recipient>, enjoy your <item>!
@@ -225,10 +223,10 @@ Feature: Online shop checkout
       Then the customer sees the error "<message>"
 
       Examples:
-        | number           | expiry | message                |
-        | 4000000000000002 | 12/30  | Card declined          |
-        | 4000000000000069 | 01/20  | Card expired           |
-        | 123              | 12/30  | Invalid card number    |
+        | number           | expiry | message             |
+        | 4000000000000002 | 12/30  | Card declined       |
+        | 4000000000000069 | 01/20  | Card expired        |
+        | 123              | 12/30  | Invalid card number |
 
   @rule @inventory
   Rule: Out-of-stock products cannot be purchased
@@ -245,44 +243,45 @@ Feature: Online shop checkout
       Then the cart contains 1 item
       And the product "Gaming Mouse" shows stock 0
 
-	@failureTests
+  @failureTests
   Rule: Failure Tests
+
     @localOnly
     Example: Don't have a matching code method - Error
       Given the catalog contains a product "Gaming Mouse" with stock 1
       When the customer adds no method
 
-		@localOnly
+    @localOnly
     Example: Step failed - Failure
       Given the catalog contains a product "Gaming Mouse" with stock 1
       When the customer adds "Gaming Mouse" to the cart
       Then the cart contains 1 item
-      And the product "Gaming Mouse" shows stock 1    
-      
-		Example: Failed Performance Test
-	  	When authorized failed is called 20 times with 5 threads
-	  	Then it fails in less than 0 milliseconds 95 pecent of the time
-	
-		Example: Interrupted Performance Test
-	  	When authorized interrupted is called 20 times with 5 threads it returns in less than 100 milliseconds 95 pecent of the time
-	 
-		Example: Exception Performance Test
-	  	When authorized exception is called 20 times with 5 threads it returns in less than 100 milliseconds 95 pecent of the time
-	  		  		        
+      And the product "Gaming Mouse" shows stock 1
+
+    Example: Failed Performance Test
+      When authorized failed is called 20 times with 5 threads
+      Then it fails in less than 0 milliseconds 95 pecent of the time
+
+    Example: Interrupted Performance Test
+      When authorized interrupted is called 20 times with 5 threads it returns in less than 100 milliseconds 95 pecent of the time
+
+    Example: Exception Performance Test
+      When authorized exception is called 20 times with 5 threads it returns in less than 100 milliseconds 95 pecent of the time
+
     Example: Get result of void method
       Given the catalog contains a product "Gaming Mouse" with stock 1
       When the customer adds "Gaming Mouse" to the cart
       Then get the result of a cart
-      And the product "Gaming Mouse" shows stock 0      
-      
+      And the product "Gaming Mouse" shows stock 0
+
     Example: Get result of exception
       Given the catalog contains a product "Gaming Mouse" with stock 1
       When the customer adds "Exception" to the cart
       Then get the result of an exception cart
-      And the product "Gaming Mouse" shows stock 1  
-            
+      And the product "Gaming Mouse" shows stock 1
+
     Example: Set a reserved value
       Given the catalog contains a product "Gaming Mouse" with stock 1
       When the customer sets a reserved value
       Then get the result of a cart
-      And the product "Gaming Mouse" shows stock 1        
+      And the product "Gaming Mouse" shows stock 1
