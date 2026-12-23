@@ -27,4 +27,4 @@ jobs:
           org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dcucumber.filter.tags="not @localOnly"
           -Dsonar.organization=writeimagesoftware
-          -Dsonar.projectKey=cucumber-utils
+          -Dsonar.projectKey=writeimagesoftware_cucumber-utils
