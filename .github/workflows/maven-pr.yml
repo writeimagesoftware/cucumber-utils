@@ -2,12 +2,16 @@ name: Maven PR build
 
 on:
   pull_request:
+  push:
+    branches: [main]  
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-java@v6
         with:
@@ -15,5 +19,12 @@ jobs:
           java-version: '17'
           cache: maven
 
-      - name: Build
-        run: ./mvnw -B verify -Dcucumber.filter.tags="not @localOnly"
+      - name: Build and analyze
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          ./mvnw -B verify
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dcucumber.filter.tags="not @localOnly"
+          -Dsonar.organization=writeimagesoftware
+          -Dsonar.projectKey=cucumber-utils

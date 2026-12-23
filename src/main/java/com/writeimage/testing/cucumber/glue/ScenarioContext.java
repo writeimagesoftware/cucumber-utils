@@ -1,7 +1,5 @@
 package com.writeimage.testing.cucumber.glue;
 
-import io.cucumber.java.After;
-import io.cucumber.java.Before;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -20,8 +18,12 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
-import lombok.extern.slf4j.Slf4j;
+
 import org.junit.jupiter.api.Assertions;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class ScenarioContext {
@@ -263,6 +265,7 @@ public class ScenarioContext {
   public void assertPerformanceTestResults(long passTime, int passThreshold)
       throws InterruptedException {
     List<Future<Long>> results = getPerformanceTestResults();
+    Assertions.assertNotNull(results, "No performance tests were executed");
     int executions = results.size();
     // add the test results to the context
     int passed = 0;
