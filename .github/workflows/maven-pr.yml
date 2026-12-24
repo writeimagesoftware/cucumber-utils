@@ -5,9 +5,14 @@ on:
   push:
     branches: [main]  
 
+concurrency:
+  group: ci-${{ github.ref }}
+  
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}    
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,12 +24,36 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Calculate version
+        id: version
+        if: github.event_name == 'push'
+        run: |
+          BASE=$(tr -d '[:space:]' < version.txt)
+          VERSION=$(git tag --points-at HEAD --list "v$BASE.*" | head -1 | sed 's/^v//')
+          if [ -z "$VERSION" ]; then
+            LAST=$(git tag --list "v$BASE.*" | sed "s/^v$BASE\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+            VERSION="$BASE.$(( ${LAST:--1} + 1 ))"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          
       - name: Check Formatting
         run: ./mvnw -B spotless:check
         
       - name: Build
-        run: ./mvnw -B verify -Dcucumber.filter.tags="not @localOnly"
+        env:
+          REVISION: ${{ steps.version.outputs.version }}     
+        run: >
+          ./mvnw -B verify
+          ${REVISION:+-Drevision=$REVISION}
+          -Dcucumber.filter.tags="not @localOnly"
 
+      - name: Save JAR
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v7
+        with:
+          name: cucumber-utils-${{ steps.version.outputs.version }}
+          path: target/*.jar
+          
       - name: SonarQube analysis
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -33,3 +62,22 @@ jobs:
           org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
           -Dsonar.organization=writeimagesoftware
           -Dsonar.projectKey=writeimagesoftware_cucumber-utils
+
+  tag:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Push tag
+        env:
+          TAG: v${{ needs.build.outputs.version }}
+        run: |
+          git rev-parse -q --verify "refs/tags/$TAG" && exit 0
+          git tag "$TAG"
+          git push origin "$TAG"          
