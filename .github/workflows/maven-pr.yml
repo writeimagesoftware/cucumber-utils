@@ -55,6 +55,7 @@ jobs:
           path: target/*.jar
           
       - name: SonarQube analysis
+        if: github.actor != 'dependabot[bot]'
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: >
