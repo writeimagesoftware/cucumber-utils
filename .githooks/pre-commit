@@ -1,6 +1,21 @@
 #!/bin/sh
-echo "Running Spotless check..."
-./mvnw -q spotless:check || {
-  echo "Formatting problems found. Run: mvnw spotless:apply, then git add your changes." 
+FILES=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '\.(java|feature)$|(^|/)pom\.xml$')
+[ -z "$FILES" ] && exit 0
+
+# Refuse files that also have unstaged changes
+echo "$FILES" | while IFS= read -r f; do
+  git diff --quiet -- "$f" || { echo "Partly staged: $f. Stage or stash the rest first."; exit 1; }
+done || exit 1
+
+# Spotless takes a comma-separated list of regexes
+PATTERNS=$(echo "$FILES" | sed 's/\./\\./g; s#/#.#g; s/^/.*/' | paste -sd, -)
+
+echo "Running Spotless apply on staged files..."
+./mvnw -B -q spotless:apply "-DspotlessFiles=$PATTERNS" || {
+  echo "Spotless failed. Commit aborted."
   exit 1
 }
+
+echo "$FILES" | while IFS= read -r f; do
+  git add -- "$f"
+done
