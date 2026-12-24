@@ -1,6 +1,6 @@
 #!/bin/sh
 echo "Running Spotless check..."
 ./mvnw -q spotless:check || {
-  echo "Formatting problems found. Run: mvnw spotless:apply, then git add your changes."
+  echo "Formatting problems found. Run: mvnw spotless:apply, then git add your changes." 
   exit 1
 }
