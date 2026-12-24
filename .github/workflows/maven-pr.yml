@@ -75,10 +75,13 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Push tag
-        env:
-          TAG: v${{ needs.build.outputs.version }}
+      - name: Tag merge build
         run: |
-          git rev-parse -q --verify "refs/tags/$TAG" && exit 0
+          git tag --points-at HEAD | grep -q '^v' && exit 0
+          BASE=$(tr -d '[:space:]' < version.txt)
+          LAST=$(git tag --list "v$BASE.*" | sed "s/^v$BASE\.//" | grep -E '^[0-9]+$' | sort -n | tail -1)
+          NEXT="$BASE.$(( ${LAST:--1} + 1 ))"
+          N=$(git tag --list "v$NEXT-build.*" | sed 's/.*-build\.//' | sort -n | tail -1)
+          TAG="v$NEXT-build.$(( ${N:-0} + 1 ))"
           git tag "$TAG"
-          git push origin "$TAG"          
+          git push origin "$TAG"         

@@ -30,3 +30,4 @@ replay_pid*
 /.classpath
 /.project
 /.factorypath
+.flattened-pom.xml
